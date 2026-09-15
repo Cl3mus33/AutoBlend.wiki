@@ -56,12 +56,12 @@ user-editable `AutoGenerateAllowlist` (see [Configuration Reference](Configurati
 a user can review/adjust them from the "Edit Allowlist..." dialog without needing to find and edit
 a file buried in some mod's install folder.
 
-## Mesh Overrides (`*_autoblend_schema.json`)
+## Mesh Overrides (`*_autoblend_exceptions.json`)
 
 Separate from the allowlist above, you can also ship precise per-mesh overrides that bypass the
 normal `statics`/`blending`/`blend` folder-detection heuristic entirely for specific meshes.
 
-Place a JSON file at the **root of your mod's Data folder**, named `<AnythingUnique>_autoblend_schema.json`
+Place a JSON file at the **root of your mod's Data folder**, named `<AnythingUnique>_autoblend_exceptions.json`
 — same one-file-per-mod convention as `*_autoblend.json` above. Its content is a flat array of
 `{mesh_Filepath, setting}` entries:
 
@@ -86,6 +86,6 @@ forward slashes — all normalized the same way). `setting` is one of:
 - **`Default`** (or simply omitting the mesh entirely) — no override, the normal heuristic decides.
 
 There's no file-wide default setting — every entry names its own specific mesh. This is
-deliberate: once more than one mod's own `*_autoblend_schema.json` is present, there would be no
+deliberate: once more than one mod's own `*_autoblend_exceptions.json` is present, there would be no
 consistent way to decide whose "default" wins for a mesh neither file explicitly lists, so each
 entry is precise and additive instead, exactly like the allowlist above.
