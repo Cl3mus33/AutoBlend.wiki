@@ -1,4 +1,4 @@
-# Mod-Provided Allowlists (for texture mod authors)
+# Mod-Provided Allowlists & Mesh Overrides (for texture mod authors)
 
 If you author a landscape/statics texture mod, you can ship your own `AutoGenerateAllowlist`
 entries alongside your mod — without asking every user to hand-edit their AutoBlend settings.
@@ -55,3 +55,37 @@ for AutoBlend's own base game/DLC/Beyond Skyrim defaults — those stay as the a
 user-editable `AutoGenerateAllowlist` (see [Configuration Reference](Configuration-Reference)), so
 a user can review/adjust them from the "Edit Allowlist..." dialog without needing to find and edit
 a file buried in some mod's install folder.
+
+## Mesh Overrides (`*_autoblend_schema.json`)
+
+Separate from the allowlist above, you can also ship precise per-mesh overrides that bypass the
+normal `statics`/`blending`/`blend` folder-detection heuristic entirely for specific meshes.
+
+Place a JSON file at the **root of your mod's Data folder**, named `<AnythingUnique>_autoblend_schema.json`
+— same one-file-per-mod convention as `*_autoblend.json` above. Its content is a flat array of
+`{mesh_Filepath, setting}` entries:
+
+```json
+[
+  { "mesh_Filepath": "landscape\\rocks\\rockcliff01.nif", "setting": "Blend" },
+  { "mesh_Filepath": "landscape\\rocks\\rockcliff02.nif", "setting": "Test" }
+]
+```
+
+`mesh_Filepath` is relative to `Data\meshes\` (with or without a leading `meshes\`, backslashes or
+forward slashes — all normalized the same way). `setting` is one of:
+
+- **`Blend`** — force this mesh into alpha-blend mode even if nothing would normally be detected
+  for it. No texture is swapped: only the technical alpha-blend flag flips. Use this when you've
+  already hand-authored the mesh's own diffuse to look correct blended and just need AutoBlend to
+  flip the flag, rather than have it try (and fail) to detect a `statics`/`blending` sibling that
+  doesn't exist.
+- **`Test`** — never touch this mesh, even if it would otherwise match the normal heuristic. The
+  precise, single-mesh equivalent of a `MeshBlacklist` wildcard entry, for excluding one specific
+  file without shipping a wildcard rule.
+- **`Default`** (or simply omitting the mesh entirely) — no override, the normal heuristic decides.
+
+There's no file-wide default setting — every entry names its own specific mesh. This is
+deliberate: once more than one mod's own `*_autoblend_schema.json` is present, there would be no
+consistent way to decide whose "default" wins for a mesh neither file explicitly lists, so each
+entry is precise and additive instead, exactly like the allowlist above.
